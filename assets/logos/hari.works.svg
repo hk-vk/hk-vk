@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Premium dark gradient matching dark-mode background -->
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1e2e" />
+      <stop offset="100%" stop-color="#0f0f17" />
+    </linearGradient>
+    <!-- Hero-style gradient: foreground to primary at 135deg -->
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEEEF0" />
+      <stop offset="40%" stop-color="#EEEEF0" />
+      <stop offset="100%" stop-color="#E8295B" />
+    </linearGradient>
+    <!-- Subtle border for depth -->
+    <linearGradient id="border" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0.3" />
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="384" height="384" rx="76" ry="76"
+        fill="url(#bg)" stroke="url(#border)" stroke-width="2" />
+  <!-- Syne Bold 'H' glyph — exact font path, hero gradient -->
+  <!-- Original: UPM 1000, ascender 925, width 895 -->
+  <!-- Centered in 512x512: scale 0.336, flipped Y, translated to center -->
+  <g transform="translate(82.1, 381.7) scale(0.3886, -0.3886)" fill="url(#heroGrad)">
+    <path d="M194 380H707V269H194ZM685 647H818V0H685ZM77 647H210V0H77Z" />
+  </g>
+</svg>
