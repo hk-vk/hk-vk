@@ -28,7 +28,7 @@ export const bythetime = (m, mode) => {
   const k = p.size / HAND.em, widths = HAND.lines.map((l) => Math.round(l.w * k)), [sx, sy, sw] = p.sheet, [x, y] = p.text, f = m ? 16 : 17, last = p.opt.at(-1);
   const box = ([bx, by], attrs) => `<rect x="${bx}" y="${by}" width="${p.ow}" height="${p.oh}" rx="10" ${attrs}/>`;
   const [bx, by, bw, bh] = p.send, [cx, cy, r] = p.seal;
-  return { w: p.w, h: p.h, bg: mode === 'dark' ? '#ef9a0a' : '#ffa31a', css: css(p, widths), body: `<rect x="${sx}" y="${sy}" width="${sw}" height="${p.h}" rx="14" fill="#fff" fill-opacity=".45" transform="rotate(${m ? -2.4 : -1.4} ${p.w / 2} ${p.h})"/><rect x="${sx}" y="${sy}" width="${sw}" height="${p.h}" rx="14" fill="#fff"/>
+  return { w: p.w, h: p.h, bg: mode === 'dark' ? '#4577bd' : '#a9ccff', css: css(p, widths), body: `<rect x="${sx}" y="${sy}" width="${sw}" height="${p.h}" rx="14" fill="#fff" fill-opacity=".45" transform="rotate(${m ? -2.4 : -1.4} ${p.w / 2} ${p.h})"/><rect x="${sx}" y="${sy}" width="${sw}" height="${p.h}" rx="14" fill="#fff"/>
 <g fill="#e3e6ee">${Array.from({ length: p.lines }, (_, i) => `<rect x="${x}" y="${y + 9 + i * p.gap}" width="${p.rule}" height="1.500"/>`).join('')}${m ? '' : `<rect x="526" y="${sy}" width="1.500" height="${p.h}"/>`}</g>
 <g class="t ink">${HAND.lines.map((l, i) => `<clipPath id="l${i}"><rect class="w${i}" x="${x - 4}" y="${y - p.size + i * p.gap}" width="${widths[i] + 8}" height="${p.size * 1.4}"/></clipPath><g clip-path="url(#l${i})"><path transform="translate(${x} ${y + i * p.gap}) scale(${k.toFixed(5)})" d="${l.d}" fill="${INK}"/></g>`).join('')}</g>
 <rect class="caret" x="${x}" y="${y - p.size * 0.72}" width="2.500" height="${p.size * 0.95}" rx="1.200" fill="${AMBER}"/>
