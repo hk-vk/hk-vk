@@ -96,7 +96,7 @@ const outline = (body) => body.replace(/<text ([^>]*)>([^<]*)<\/text>/g, (_, att
   return `<path${rest ? ` class="${rest}"` : ''} transform="translate(${+(take('x') ?? 0)} ${+(take('y') ?? 0)}) scale(${k})" d="${d}"${attrs.trim() ? ' ' + attrs.trim() : ''}/>`;
 });
 const range = (n) => Array.from({ length: n }, (_, i) => i);
-const svg = (w, h, label, css, body, x0 = 0) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x0} 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><style>.still{display:none}${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}.moving,.s,.dock{display:none}.still{display:inline}.mini{opacity:1}.hop{transform:translate(var(--x),var(--y)) scale(.74)}.win{transform:scaleY(2.1)}}</style>${outline(body)}</svg>\n`;
+const svg = (w, h, label, css, body, x0 = 0) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x0} 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><style>.still{display:none}${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}.moving,.s,.dock{display:none}.still{display:inline}.mini{opacity:1}.hop{transform:translate(var(--x),var(--y)) scale(.74)}}</style>${outline(body)}</svg>\n`;
 
 function hero(t, m, mode) {
   const W = m ? 480 : 880, H = m ? 510 : 300, x = m ? 34 : 44, y = m ? 78 : 128;
@@ -125,19 +125,47 @@ function unabridged(t) {
     body: `<g fill="#fff">${lines}</g><g fill="#ffcb3d">${bars}</g>` };
 }
 
-function badgebar(t) {
-  const counts = [12, 3, 7, 1], apps = ['app-messages', 'app-mail', 'app-slack', 'app-whatsapp'], n = apps.length;
-  const dx = (i) => 80 + i * 80, mx = (i) => 206 + i * 48;
-  const badge = (c) => `<circle r="13" fill="#e3123c" stroke="#fff" stroke-width="2.5"/><text y="4.8" text-anchor="middle" class="bold" font-size="13" fill="#fff">${c}</text>`;
-  return { bg: t.coral, css: `.dock{animation:dock 13s cubic-bezier(.65,0,.35,1) infinite}@keyframes dock{0%,34%,96%,100%{transform:none}44%,86%{transform:translateY(120px)}}
-.hop{animation:hop 13s cubic-bezier(.22,1,.36,1) infinite}@keyframes hop{0%,12%,98%,100%{transform:none}24%,86%{transform:translate(var(--x),var(--y)) scale(.74)}}
-.win{transform-origin:212px 90px;animation:win 13s cubic-bezier(.65,0,.35,1) infinite}@keyframes win{0%,36%,94%,100%{transform:none}46%,84%{transform:scaleY(2.1)}}
-.mini{opacity:.45;animation:mini 13s ease infinite}@keyframes mini{0%,14%,94%,100%{opacity:.45}24%,86%{opacity:1}}`,
-    body: `<defs>${apps.map((a) => `<g id="${a}">${image(a, 0, 0, 52)}</g>`).join('')}</defs><rect x="24" y="28" width="376" height="46" rx="10" fill="#fff"/><text x="42" y="57" class="bold" font-size="17" fill="#10121a">Mac</text><rect x="90" y="47.5" width="28" height="7" rx="3.5" fill="#c9cddb"/><rect x="126" y="47.5" width="28" height="7" rx="3.5" fill="#c9cddb"/>
-${range(n).map((i) => `<g class="mini" style="animation-delay:${i * 0.14}s"><use href="#${apps[i]}" transform="translate(${mx(i)} 38) scale(.5)"/></g>`).join('')}
-<rect class="win" x="24" y="90" width="376" height="74" rx="8" fill="#fff" fill-opacity=".34"/><g fill="#fff"><rect x="42" y="108" width="150" height="10" rx="5"/><rect x="42" y="130" width="250" height="10" rx="5"/></g>
-<g class="dock"><rect x="24" y="180" width="376" height="76" rx="16" fill="#fff"/>${range(n).map((i) => `<use href="#${apps[i]}" x="${dx(i) - 12}" y="192"/>`).join('')}</g>
-${range(n).map((i) => `<g transform="translate(${dx(i) + 38} 194)"><g class="hop" style="--x:${mx(i) + 25 - dx(i) - 38}px;--y:-154px;animation-delay:${i * 0.14}s">${badge(counts[i])}</g></g>`).join('')}` };
+// BadgeBar's own look, from its website: the hero's wallpaper, menu bar and message menu, with the same sample messages.
+const BADGEBAR = {
+  light: { wall: '#e6eef8', glow: ['#c7dcff', '#cdeee4'], bar: '#fff', barOpacity: 0.55, ink: '#17191d', muted: '#636a75', line: '#e1e4ea', raised: '#fff', shadow: 0.24 },
+  dark: { wall: '#141a24', glow: ['#1d3a66', '#123d36'], bar: '#1c1f25', barOpacity: 0.6, ink: '#eceef2', muted: '#9aa1ad', line: '#30333b', raised: '#23262c', shadow: 0.5 },
+};
+
+// The badges hop from the Dock to the menu bar, the Dock hides, and one app's messages open.
+function badgebar(_, mode) {
+  const c = BADGEBAR[mode], badgeRed = '#ff3b30';
+  const apps = [['app-slack', 3], ['app-whatsapp', 12], ['app-messages', 2], ['app-mail', 0]], open = 1;
+  const messages = [['Mom', "Call me when you're free"], ['Weekend trip', 'Sam: I booked the cabin!']];
+  const dockX = (i) => 80 + i * 80, barX = (i) => 184 + i * 40, menu = { x: 158, y: 54, w: 256, h: 206 };
+  const badge = (n) => {
+    const w = Math.max(26, width('bold', String(n), 17) + 13);
+    return `<rect x="${(-w / 2).toFixed(1)}" y="-13" width="${w.toFixed(1)}" height="26" rx="13" fill="${badgeRed}"/><text y="6" text-anchor="middle" class="bold" font-size="17" fill="#fff">${n}</text>`;
+  };
+  const glow = (id, color, x, y, rx, ry) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${x} ${y}) scale(${rx} ${ry})"><stop stop-color="${color}"/><stop offset=".6" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+  const line = (x, y, w, h, o) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${c.ink}" fill-opacity="${o}"/>`;
+  const rows = messages.map(([from, text], i) => {
+    const y = menu.y + 40 + i * 45;
+    return `<use href="#app-whatsapp" transform="translate(${menu.x + 14} ${y + 2}) scale(.635)"/><text x="${menu.x + 57}" y="${y + 15}" class="bold" font-size="15.5" fill="${c.ink}">${esc(from)}</text><text x="${menu.x + 57}" y="${y + 34}" class="text" font-size="15" fill="${c.muted}">${esc(cut('text', text, 15, menu.w - 71))}</text>`;
+  }).join('');
+  return { bg: c.wall, css: `.dock{animation:dock 13s cubic-bezier(.65,0,.35,1) infinite}@keyframes dock{0%,30%,92%,100%{transform:none}39%,84%{transform:translateY(120px)}}
+.hop{animation:hop 13s cubic-bezier(.22,1,.36,1) infinite}@keyframes hop{0%,12%,98%,100%{transform:none}24%,91%{transform:translate(var(--x),var(--y)) scale(.74)}}
+.mini{animation:mini 13s ease infinite}@keyframes mini{0%,14%,96%,100%{opacity:.4}24%,91%{opacity:1}}
+.menu{transform-origin:${barX(open) + 13}px ${menu.y}px;animation:menu 13s cubic-bezier(.19,1,.22,1) infinite}@keyframes menu{0%,42%,85%,100%{opacity:0;transform:translateY(-4px) scale(.96)}45%,83%{opacity:1;transform:none}}
+.pick{animation:pick 13s ease infinite}@keyframes pick{0%,41%,85%,100%{opacity:0}42%,83%{opacity:1}}`,
+    body: `<defs>${apps.map(([a]) => `<g id="${a}">${image(a, 0, 0, 52)}</g>`).join('')}${glow('g1', c.glow[0], 42, 0, 466, 252)}${glow('g2', c.glow[1], 424, 280, 382, 224)}
+<filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="${mode === 'dark' ? '#000' : '#142850'}" flood-opacity="${c.shadow}"/></filter></defs>
+<rect width="424" height="280" fill="url(#g1)"/><rect width="424" height="280" fill="url(#g2)"/>
+<rect x="26" y="68" width="280" height="240" rx="14" fill="${c.raised}" filter="url(#lift)"/><g><circle cx="44" cy="86" r="5.500" fill="#ff5f57"/><circle cx="61" cy="86" r="5.500" fill="#febc2e"/><circle cx="78" cy="86" r="5.500" fill="#28c840"/></g>
+${line(44, 110, 104, 13, 0.12)}${line(44, 135, 236, 8, 0.07)}${line(44, 153, 204, 8, 0.07)}${line(44, 171, 220, 8, 0.07)}${line(44, 189, 150, 8, 0.07)}
+<rect width="424" height="46" fill="${c.bar}" fill-opacity="${c.barOpacity}"/><text x="18" y="29" class="bold" font-size="17" fill="${c.ink}">Notes</text><g opacity=".8"><text x="78" y="29" class="text" font-size="16.500" fill="${c.ink}">File</text><text x="118" y="29" class="text" font-size="16.500" fill="${c.ink}">Edit</text></g><text x="410" y="29" text-anchor="end" class="text" font-size="16.500" fill="${c.ink}">9:41</text>
+<rect class="pick" x="${barX(open) - 7}" y="5" width="40" height="36" rx="9" fill="${c.ink}" fill-opacity=".14"/>
+${apps.map(([a, n], i) => `<g ${n ? `class="mini" style="animation-delay:${i * 0.14}s"` : 'opacity=".4"'}><use href="#${a}" transform="translate(${barX(i)} 10) scale(.5)"/></g>`).join('')}
+<g class="dock"><rect x="24" y="180" width="376" height="76" rx="20" fill="${c.raised}" stroke="${c.ink}" stroke-opacity=".12" filter="url(#lift)"/>${apps.map(([a], i) => `<use href="#${a}" x="${dockX(i) - 12}" y="192"/>`).join('')}</g>
+${apps.map(([, n], i) => n ? `<g transform="translate(${dockX(i) + 38} 194)"><g class="hop" style="--x:${barX(i) + 25 - dockX(i) - 38}px;--y:-181px;animation-delay:${i * 0.14}s">${badge(n)}</g></g>` : '').join('')}
+<g class="menu"><rect x="${menu.x}" y="${menu.y}" width="${menu.w}" height="${menu.h}" rx="14" fill="${c.raised}" stroke="${c.ink}" stroke-opacity=".18" stroke-width=".8" filter="url(#lift)"/>
+<text x="${menu.x + 16}" y="${menu.y + 26}" class="bold" font-size="17" fill="${c.ink}">WhatsApp</text><text x="${menu.x + menu.w - 16}" y="${menu.y + 26}" text-anchor="end" class="text" font-size="14.500" fill="${c.muted}">${apps[open][1]} unread</text>
+${rows}<rect x="${menu.x}" y="${menu.y + 135}" width="${menu.w}" height="1" fill="${c.line}"/>
+<text x="${menu.x + 16}" y="${menu.y + 161}" class="text" font-size="16" fill="${c.ink}">Open WhatsApp</text><text x="${menu.x + 16}" y="${menu.y + 189}" class="text" font-size="16" fill="${c.ink}">Mark as Read</text></g>` };
 }
 
 // The site's own look: black, a faint grid and pixel letters. Pressing Convert rearranges DOCS into SKILL.
@@ -180,7 +208,7 @@ function piConnect(t) {
 const gutter = (column, m) => (m ? 0 : column * 8);
 
 function cardBody(t, p, column, mode, m) {
-  const x = gutter(column, m), art = p.art(t), icon = appLogo(p.repo, mode), lines = wrap(p.text, 21, 388), H = 434;
+  const x = gutter(column, m), art = p.art(t, mode), icon = appLogo(p.repo, mode), lines = wrap(p.text, 21, 388), H = 434;
   if (lines.length > 3) throw new Error('Description too long for its card: ' + p.repo);
   return svg(m ? 432 : 440, H, p.title + '. ' + p.text, art.css, `<clipPath id="c"><rect width="424" height="280" rx="12.500"/></clipPath>
 <path d="M${x} ${H + 1}V20a20 20 0 0 1 20-20H${x + 412}a20 20 0 0 1 20 20V${H + 1}Z" fill="${t.card}"/>
